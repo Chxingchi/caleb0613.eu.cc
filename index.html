@@ -1,3 +1,4 @@
+
 <html lang="zh-CN"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -166,15 +167,10 @@
         /* 视频详情页样式 */
         .video-player {
             width: 100%;
-            height: 480px;
+            height: 100%;
             background-color: #000;
             position: relative;
             cursor: pointer; /* 指示可点击播放/暂停 */
-            transition: height 0.3s ease;
-        }
-        .video-player.fullscreen {
-            height: calc(100% - 50px); /* 全屏时减去头部高度 */
-            transition: height 0.3s ease;
         }
         .video-player video {
             width: 100%;
@@ -185,47 +181,14 @@
             display: none; /* 完全隐藏控制栏 */
         }
         
+        /* 隐藏底部信息栏 */
         .video-info {
-            padding: 15px 20px;
-            overflow-y: auto;
-            flex-grow: 1;
-            transition: all 0.3s ease;
-            max-height: 300px;
-            transform: translateY(0);
+            display: none;
         }
         
-        .video-info.slide-up {
-            transform: translateY(0);
-        }
-        
-        .video-info.slide-down {
-            transform: translateY(100%);
-        }
-        
-        .info-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 8px 0;
-            cursor: pointer;
-            color: var(--text-secondary);
-            border-top: 1px solid var(--border-color);
-            transition: all 0.3s ease;
-        }
-        
-        .info-toggle i {
-            transition: transform 0.3s ease;
-        }
-        
-        .info-toggle.collapsed i {
-            transform: rotate(180deg);
-        }
-        
-        /* 折叠成小图标样式 */
-        .info-toggle.mini {
+        /* 信息和更多按钮 */
+        .control-btn {
             position: absolute;
-            top: 20px;
-            right: 20px;
             width: 40px;
             height: 40px;
             background-color: rgba(0,0,0,0.7);
@@ -235,19 +198,70 @@
             z-index: 10;
             border: none;
             padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
         
-        .info-content {
-            transition: all 0.3s ease;
-            overflow: hidden;
+        .control-btn:hover {
+            transform: scale(1.1);
+            background-color: rgba(0,0,0,0.9);
         }
         
-        .info-content.collapsed {
-            max-height: 0;
-            opacity: 0;
-            pointer-events: none;
-            padding: 0;
-            margin: 0;
+        .back-btn { 
+            top: 20px; 
+            left: 20px;
+        }
+        
+        .info-btn {
+            top: 20px;
+            right: 20px;
+        }
+        
+        /* 信息弹窗 */
+        .info-modal {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: rgba(0,0,0,0.85);
+            color: white;
+            padding: 20px;
+            border-radius: 16px 16px 0 0;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 15;
+            max-height: 70%;
+            overflow-y: auto;
+        }
+        
+        .info-modal.active {
+            transform: translateY(0);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-right: 30px; /* 为关闭按钮留出空间 */
+        }
+        
+        .modal-description {
+            font-size: 16px;
+            line-height: 1.5;
         }
         
         /* 上拉提示指示器 */
@@ -269,12 +283,6 @@
             opacity: 1;
         }
         
-        .video-title {
-            font-size: 20px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            line-height: 1.3;
-        }
         /* 添加帖子按钮 */
         .add-post-btn {
             position: fixed;
@@ -418,6 +426,11 @@
         .thumbnail-btn.primary:hover {
             background-color: #e60000;
         }
+        
+        /* 隐藏视频详情页的头部导航 */
+        #post-detail-screen .header {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -444,6 +457,7 @@
             
             <!-- 帖子详情页面 -->
             <div id="post-detail-screen" class="screen hidden">
+                <!-- 隐藏的头部导航栏 -->
                 <div class="header">
                     <span class="back-btn" id="detail-back-btn">‹</span>
                     <span>帖子详情</span>
@@ -451,11 +465,27 @@
                         <i class="fas fa-ellipsis-v"></i>
                     </span>
                 </div>
+                
                 <div class="video-player" id="video-container">
                     <video id="video-player" controls="" loop></video>
                     <!-- 上拉提示指示器 -->
                     <div class="pull-indicator" id="pull-indicator"></div>
+                    <!-- 控制按钮 -->
+                    <span class="control-btn back-btn" id="mini-back-btn">‹</span>
+                    <span class="control-btn info-btn" id="info-btn">
+                        <i class="fas fa-info"></i>
+                    </span>
+                    
+                    <!-- 信息弹窗 -->
+                    <div class="info-modal" id="info-modal">
+                        <button class="close-modal" id="close-modal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="modal-title" id="modal-title"></div>
+                        <div class="modal-description" id="modal-description"></div>
+                    </div>
                 </div>
+                <!-- 隐藏的底部信息栏 -->
                 <div class="video-info" id="video-info-container">
                     <div class="info-content" id="info-content">
                         <div class="video-title" id="detail-title"></div>
@@ -567,12 +597,15 @@
         const addPostBtn = document.getElementById('add-post-btn');
         const listBackBtn = document.getElementById('list-back-btn');
         const detailBackBtn = document.getElementById('detail-back-btn');
+        const miniBackBtn = document.getElementById('mini-back-btn');
         const postBackBtn = document.getElementById('post-back-btn');
         const submitPostBtn = document.getElementById('submit-post-btn');
         const shuffleBtn = document.getElementById('shuffle-btn');
-        const infoToggle = document.getElementById('info-toggle');
-        const infoContent = document.getElementById('info-content');
-        const videoInfoContainer = document.getElementById('video-info-container');
+        const infoBtn = document.getElementById('info-btn');
+        const infoModal = document.getElementById('info-modal');
+        const closeModal = document.getElementById('close-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
         const pullIndicator = document.getElementById('pull-indicator');
         
         // 缩略图相关元素
@@ -582,6 +615,8 @@
         const generateThumbnailBtn = document.getElementById('generate-thumbnail-btn');
         const postVideoUrl = document.getElementById('post-video-url');
         
+        // 当前选中的帖子
+        let currentPost = null;
         // 当前选中的缩略图
         let currentThumbnailUrl = null;
         
@@ -589,7 +624,6 @@
         let touchStartY = 0;
         let touchMoveY = 0;
         let isDragging = false;
-        let isInfoCollapsed = false;
         
         // 初始化帖子列表
         function initPostList() {
@@ -616,14 +650,19 @@
             });
         }
 
-        // 导航到详情页 - 默认全屏
+        // 导航到详情页
         function navigateToDetail(postId) {
-            const post = postList.find(p => p.id === postId);
-            if (!post) return;
+            currentPost = postList.find(p => p.id === postId);
+            if (!currentPost) return;
             
-            document.getElementById('detail-title').textContent = post.title;
-            videoPlayer.src = post.videoUrl;
+            // 更新模态框内容
+            modalTitle.textContent = currentPost.title;
+            modalDescription.textContent = currentPost.description;
             
+            // 设置视频源
+            videoPlayer.src = currentPost.videoUrl;
+            
+            // 切换屏幕
             postListScreen.classList.remove('in');
             postListScreen.classList.add('out');
             postDetailScreen.classList.remove('hidden');
@@ -632,16 +671,12 @@
             videoPlayer.play().catch(err => {
                 console.log('自动播放失败:', err);
             });
-            
-            // 默认将视频设置为全屏状态
-            setTimeout(() => {
-                collapseInfo();
-            }, 100);
         }
 
         // 导航到列表页
         function navigateToList() {
             videoPlayer.pause();
+            infoModal.classList.remove('active');
             postDetailScreen.classList.add('hidden');
             postListScreen.classList.remove('out');
             postListScreen.classList.add('in');
@@ -667,50 +702,13 @@
             postListScreen.classList.remove('out');
             postListScreen.classList.add('in');
         }
-
-        // 折叠信息区域（进入全屏）
-        function collapseInfo() {
-            infoContent.classList.add('collapsed');
-            videoInfoContainer.classList.add('slide-down');
-            videoInfoContainer.classList.remove('slide-up');
-            infoToggle.classList.add('collapsed', 'mini');
-            infoToggle.innerHTML = '<i class="fas fa-info"></i>';
-            videoContainer.classList.add('fullscreen');
-            videoContainer.appendChild(infoToggle);
-            setTimeout(() => {
-                pullIndicator.classList.add('visible');
-            }, 500);
-            isInfoCollapsed = true;
-        }
         
-        // 展开信息区域（退出全屏）
-        function expandInfo() {
-            pullIndicator.classList.remove('visible');
-            infoContent.classList.remove('collapsed');
-            videoInfoContainer.classList.add('slide-up');
-            videoInfoContainer.classList.remove('slide-down');
-            infoToggle.classList.remove('collapsed', 'mini');
-            infoToggle.innerHTML = '<i class="fas fa-chevron-down"></i>';
-            videoContainer.classList.remove('fullscreen');
-            videoInfoContainer.appendChild(infoToggle);
-            isInfoCollapsed = false;
-        }
-        
-        // 切换信息区域的展开/折叠状态
-        function toggleInfo() {
-            if (infoContent.classList.contains('collapsed')) {
-                expandInfo();
-            } else {
-                collapseInfo();
-            }
-        }
-
-        // 处理上拉手势显示信息区域
-        function handlePullToShowInfo(distance) {
-            if (distance > 50) {
-                expandInfo();
-            } else if (distance > 10) {
-                pullIndicator.classList.add('visible');
+        // 切换信息模态框显示/隐藏
+        function toggleInfoModal() {
+            infoModal.classList.toggle('active');
+            // 如果显示模态框，暂停视频
+            if (infoModal.classList.contains('active')) {
+                videoPlayer.pause();
             }
         }
 
@@ -866,29 +864,26 @@
         }
 
         function handleTouchMove(e) {
-            if (!isDragging || !isInfoCollapsed) return;
+            if (!isDragging) return;
             
             touchMoveY = e.touches[0].clientY;
             const distance = touchStartY - touchMoveY;
             
-            if (distance > 0) {
-                handlePullToShowInfo(distance);
+            // 下拉显示信息
+            if (distance > 50 && !infoModal.classList.contains('active')) {
+                toggleInfoModal();
+                isDragging = false;
             }
         }
 
         function handleTouchEnd() {
             isDragging = false;
-            if (isInfoCollapsed) {
-                setTimeout(() => {
-                    pullIndicator.classList.remove('visible');
-                }, 1500);
-            }
         }
 
         // 事件监听
         // 点击视频区域切换播放/暂停状态
         videoContainer.addEventListener('click', (e) => {
-            if (!e.target.closest('.info-toggle.mini')) {
+            if (!e.target.closest('.control-btn') && !e.target.closest('.info-modal') && !e.target.closest('.close-modal')) {
                 if (videoPlayer.paused) {
                     videoPlayer.play();
                 } else {
@@ -897,8 +892,9 @@
             }
         });
 
-        // 信息区域展开/折叠切换
-        infoToggle.addEventListener('click', toggleInfo);
+        // 信息按钮点击事件
+        infoBtn.addEventListener('click', toggleInfoModal);
+        closeModal.addEventListener('click', toggleInfoModal);
 
         // 触摸事件监听
         videoContainer.addEventListener('touchstart', handleTouchStart);
@@ -908,6 +904,7 @@
         // 导航相关
         addPostBtn.addEventListener('click', navigateToNewPost);
         detailBackBtn.addEventListener('click', navigateToList);
+        miniBackBtn.addEventListener('click', navigateToList);
         postBackBtn.addEventListener('click', backFromNewPost);
         submitPostBtn.addEventListener('click', handlePostSubmission);
 
